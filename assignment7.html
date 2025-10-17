@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Attendance Form</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f8d7e3, #ffb6c1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+    h2 {
+      color: #d63384;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background-color: #d63384;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #b02a6b;
+    }
+    .message {
+      margin-top: 15px;
+      color: #333;
+      font-weight: 500;
+    }
+    table {
+      margin-top: 20px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #f5a9c4;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Mark Attendance</h2>
+    <form id="attendanceForm">
+      <input type="text" id="empId" placeholder="Enter Employee ID"><br>
+      <input type="text" id="empName" placeholder="Enter Employee Name"><br>
+      <button type="button" onclick="markAttendance()">Mark Attendance</button>
+    </form>
+    <div class="message" id="message"></div>
+
+    <table id="attendanceTable">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    function displayAttendance() {
+      const tableBody = document.querySelector("#attendanceTable tbody");
+      tableBody.innerHTML = "";
+      const attendanceList = JSON.parse(localStorage.getItem("attendance")) || [];
+      attendanceList.forEach(record => {
+        const row = `<tr><td>${record.id}</td><td>${record.name}</td><td>${record.time}</td></tr>`;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    function markAttendance() {
+      const empId = document.getElementById("empId").value.trim();
+      const empName = document.getElementById("empName").value.trim();
+      const messageDiv = document.getElementById("message");
+
+      if (!empId || !empName) {
+        alert("Please fill in both Employee ID and Name!");
+        return;
+      }
+
+      const currentTime = new Date();
+      const timeStr = currentTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      const message = `Attendance marked for ${empName} (ID: ${empId}) at ${timeStr}`;
+      messageDiv.textContent = message;
+
+      let attendanceList = JSON.parse(localStorage.getItem("attendance")) || [];
+      attendanceList.push({ id: empId, name: empName, time: timeStr });
+      localStorage.setItem("attendance", JSON.stringify(attendanceList));
+
+      document.getElementById("attendanceForm").reset();
+      displayAttendance();
+    }
+
+    window.onload = displayAttendance;
+  </script>
+</body>
+</html>
